@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/investigation-report.schema.json",
+  "title": "Investigation Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "query",
+    "scope",
+    "research_cutoff",
+    "status",
+    "executive_summary",
+    "findings",
+    "timeline",
+    "claim_ledger",
+    "sources",
+    "limitations"
+  ],
+  "properties": {
+    "title": {"type": "string", "minLength": 1},
+    "query": {"type": "string", "minLength": 1},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["geography", "time_window"],
+      "properties": {
+        "geography": {"type": "string"},
+        "time_window": {"type": "string"},
+        "languages": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "research_cutoff": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["publishable_research_brief", "qualified_analytical_draft", "research_memo_only"]},
+    "executive_summary": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["finding_id", "headline", "analysis", "claim_ids", "confidence"],
+        "properties": {
+          "finding_id": {"type": "string", "pattern": "^F[0-9]{3}$"},
+          "headline": {"type": "string"},
+          "analysis": {"type": "string"},
+          "claim_ids": {"type": "array", "items": {"type": "string", "pattern": "^C[0-9]{3}$"}},
+          "confidence": {"enum": ["high", "medium", "low"]}
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_date", "event", "source_ids"],
+        "properties": {
+          "event_date": {"type": "string", "format": "date"},
+          "event": {"type": "string"},
+          "source_ids": {"type": "array", "items": {"type": "string", "pattern": "^S[0-9]{3}$"}}
+        }
+      }
+    },
+    "claim_ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim_id", "claim", "classification", "supporting_source_ids", "challenging_source_ids", "status", "confidence"],
+        "properties": {
+          "claim_id": {"type": "string", "pattern": "^C[0-9]{3}$"},
+          "claim": {"type": "string"},
+          "classification": {"enum": ["verified_fact", "attributed_claim", "analysis", "unresolved"]},
+          "supporting_source_ids": {"type": "array", "items": {"type": "string", "pattern": "^S[0-9]{3}$"}},
+          "challenging_source_ids": {"type": "array", "items": {"type": "string", "pattern": "^S[0-9]{3}$"}},
+          "status": {"enum": ["verified", "disputed", "open"]},
+          "confidence": {"enum": ["high", "medium", "low"]}
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "title", "publisher", "source_type", "url", "accessed_at", "reliability", "limitations"],
+        "properties": {
+          "source_id": {"type": "string", "pattern": "^S[0-9]{3}$"},
+          "title": {"type": "string"},
+          "publisher": {"type": "string"},
+          "author": {"type": ["string", "null"]},
+          "source_type": {"enum": ["primary", "official", "news", "academic", "ngo", "industry", "data", "other"]},
+          "url": {"type": "string", "format": "uri"},
+          "published_at": {"type": ["string", "null"], "format": "date-time"},
+          "accessed_at": {"type": "string", "format": "date-time"},
+          "reliability": {"enum": ["high", "medium", "low"]},
+          "limitations": {"type": "string"}
+        }
+      }
+    },
+    "uncertainties": {"type": "array", "items": {"type": "string"}},
+    "what_to_watch": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}
